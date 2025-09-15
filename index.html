@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Checklist Veicular RDF</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
+    h2 { text-align: center; margin-bottom: 20px; }
+    form { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 5px rgba(0,0,0,0.2); max-width: 900px; margin: auto; }
+    label { display: block; margin-top: 10px; font-weight: bold; }
+    input, select, textarea { width: 100%; padding: 6px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 11px; }
+    table th, table td { border: 1px solid #ccc; padding: 5px; text-align: center; }
+    .assinatura { border: 1px solid #000; margin-top: 15px; width: 100%; height: 150px; }
+    button { margin-top: 15px; padding: 10px; border: none; border-radius: 5px; cursor: pointer; background: #1976d2; color: white; font-size: 14px; }
+    button:hover { background: #125a9c; }
+  </style>
+</head>
+<body>
+
+<h2>Lista de Tarefas de Inspeção - Caminhão RDF</h2>
+
+<form id="checklistForm">
+  <label>Data:</label>
+  <input type="date" id="data">
+
+  <label>Ordem:</label>
+  <input type="text" id="ordem">
+
+  <label>KM ou H:</label>
+  <input type="text" id="km">
+
+  <label>Colaboradores:</label>
+  <input type="text" id="colaboradores">
+
+  <label>Veículo:</label>
+  <select id="veiculo">
+    <option>RDF-02</option>
+    <option>RDF-04</option>
+    <option>RDF-06</option>
+    <option>RDF-07</option>
+    <option>RDF-08</option>
+  </select>
+
+  <table id="checklistTable">
+    <thead>
+      <tr>
+        <th>Local</th>
+        <th>Atividade de Verificação</th>
+        <th>Status</th>
+        <th>Observação</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <label>Observações Gerais:</label>
+  <textarea id="observacoes"></textarea>
+
+  <label>Assinatura:</label>
+  <canvas id="assinatura" class="assinatura"></canvas><br>
+  <button type="button" onclick="limparAssinatura()">Limpar Assinatura</button>
+
+  <button type="button" onclick="gerarPDF()">Gerar PDF</button>
+</form>
+
+<script>
+  const itens = [
+    // MOTOR
+    {local:"Motor a combustão", atividade:"Verificar se existem indícios de vazamento."},
+    {local:"Motor a combustão", atividade:"Verificar nível de óleo do motor (entre mínimo e máximo)."},
+    {local:"Motor a combustão", atividade:"Verificar nível fluido de arrefecimento (entre mínimo e máximo)."},
+    {local:"Motor a combustão", atividade:"Verificar funcionamento em marcha lenta."},
+    {local:"Motor a combustão", atividade:"Verificar rotação em aceleração."},
+
+    // COMBUSTÍVEL
+    {local:"Combustível", atividade:"Verificar nível no filtro e possível vazamento."},
+    {local:"Combustível", atividade:"Verificar nível do combustível no tanque."},
+
+    // SISTEMA DE ILUMINAÇÃO
+    {local:"Sist. Iluminação", atividade:"Verificar funcionamento de faróis, lanternas e setas."},
+    {local:"Sist. Iluminação", atividade:"Verificar fiação, lâmpadas e piscas."},
+
+    // CABINE
+    {local:"Cabine", atividade:"Verificar funcionamento do ar condicionado."},
+    {local:"Cabine", atividade:"Verificar funcionamento do sistema de segurança."},
+    {local:"Cabine", atividade:"Verificar buzina e espelhos retrovisores."},
+    {local:"Cabine", atividade:"Verificar funcionamento das portas."},
+    {local:"Cabine", atividade:"Verificar condições e limpeza interna."},
+    {local:"Cabine", atividade:"Verificar limpador e reservatório de água."},
+
+    // RODAS E PNEUS
+    {local:"Rodas e Pneus", atividade:"Verificar se não existem calos, cortes ou danos."},
+    {local:"Rodas e Pneus", atividade:"Verificar pressão dos pneus."},
+
+    // FREIO
+    {local:"Sistema de Freio", atividade:"Verificar funcionamento do sistema de freio."},
+    {local:"Sistema de Freio", atividade:"Verificar nível do fluido de freio."},
+
+    // TRANSMISSÃO
+    {local:"Transmissão e conversor de torque", atividade:"Verificar funcionamento dos engates."},
+    {local:"Transmissão e conversor de torque", atividade:"Verificar nível de óleo da transmissão."},
+
+    // SISTEMA ELÉTRICO
+    {local:"Sistema Elétrico", atividade:"Verificar conexões, folgas e terminais."},
+
+    // HIDRÁULICO
+    {local:"Sistema Hidráulico", atividade:"Verificar nível de óleo hidráulico (mín./máx.)."},
+    {local:"Sistema Hidráulico", atividade:"Verificar conexões e folgas."},
+
+    // MUNCK
+    {local:"Munck", atividade:"Verificar comandos do braço hidráulico."},
+    {local:"Munck", atividade:"Testar comandos e funções."},
+    {local:"Munck", atividade:"Inspecionar por vazamentos."},
+
+    // CESTO
+    {local:"Cesto", atividade:"Inspecionar estrutura e pontos de fixação."},
+    {local:"Cesto", atividade:"Verificar conexões e mangueiras."},
+
+    // PATOLAGEM
+    {local:"Patolagem", atividade:"Verificar funcionamento do sistema de patolagem."},
+    {local:"Patolagem", atividade:"Inspecionar estrutura e pontos de fixação."},
+
+    // FERROVIÁRIA
+    {local:"Unidade ferroviária", atividade:"Verificar funcionamento (subida/descida)."},
+    {local:"Unidade ferroviária", atividade:"Inspecionar trilhos e componentes."},
+
+    // MONITORAMENTO
+    {local:"Sistema de Monitoramento", atividade:"Inspecionar cabos e conexões."},
+    {local:"Sistema de Monitoramento", atividade:"Verificar funcionamento (câmeras)."}, 
+
+    // GERAL
+    {local:"Geral", atividade:"Verificar possíveis vazamentos em geral."},
+    {local:"Geral", atividade:"Verificar danos gerais na estrutura do veículo."}
+  ];
+
+  // Preenche tabela
+  const tbody = document.querySelector("#checklistTable tbody");
+  itens.forEach(item => {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td>${item.local}</td>
+      <td>${item.atividade}</td>
+      <td>
+        <select>
+          <option>OK</option>
+          <option>NOK</option>
+          <option>N/A</option>
+        </select>
+      </td>
+      <td><input type="text"></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  // Assinatura digital
+  const canvas = document.getElementById('assinatura');
+  const ctx = canvas.getContext('2d');
+  let desenhando = false;
+
+  canvas.addEventListener('mousedown', () => desenhando = true);
+  canvas.addEventListener('mouseup', () => desenhando = false);
+  canvas.addEventListener('mousemove', desenhar);
+  canvas.addEventListener('touchstart', () => desenhando = true);
+  canvas.addEventListener('touchend', () => desenhando = false);
+  canvas.addEventListener('touchmove', desenharTouch);
+
+  function desenhar(e) {
+    if (!desenhando) return;
+    ctx.fillStyle = "black";
+    ctx.beginPath();
+    ctx.arc(e.offsetX, e.offsetY, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function desenharTouch(e) {
+    e.preventDefault();
+    if (!desenhando) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.touches[0].clientX - rect.left;
+    const y = e.touches[0].clientY - rect.top;
+    ctx.fillStyle = "black";
+    ctx.beginPath();
+    ctx.arc(x, y, 2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  function limparAssinatura() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+  }
+
+  // Gerar PDF
+  async function gerarPDF() {
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF("p", "mm", "a4");
+
+    pdf.setFontSize(12);
+    pdf.text("Checklist de Inspeção - Caminhão RDF", 50, 15);
+
+    pdf.setFontSize(10);
+    pdf.text(`Data: ${document.getElementById("data").value}`, 10, 25);
+    pdf.text(`Ordem: ${document.getElementById("ordem").value}`, 70, 25);
+    pdf.text(`KM/H: ${document.getElementById("km").value}`, 140, 25);
+    pdf.text(`Colaboradores: ${document.getElementById("colaboradores").value}`, 10, 32);
+    pdf.text(`Veículo: ${document.getElementById("veiculo").value}`, 10, 39);
+
+    // monta tabela
+    const data = [];
+    document.querySelectorAll("#checklistTable tbody tr").forEach(row => {
+      const cols = row.querySelectorAll("td");
+      data.push([
+        cols[0].innerText,
+        cols[1].innerText,
+        cols[2].querySelector("select").value,
+        cols[3].querySelector("input").value
+      ]);
+    });
+
+    pdf.autoTable({
+      startY: 45,
+      head: [["Local","Atividade de Verificação","Status","Observação"]],
+      body: data,
+      styles: { fontSize: 8, cellPadding: 2 }
+    });
+
+    let y = pdf.lastAutoTable.finalY + 10;
+    pdf.text("Observações Gerais:", 10, y);
+    y += 5;
+    pdf.text(document.getElementById("observacoes").value, 10, y);
+
+    y += 30;
+    pdf.text("Assinatura:", 10, y);
+    const assinaturaData = canvas.toDataURL("image/png");
+    pdf.addImage(assinaturaData, "PNG", 10, y+5, 60, 30);
+
+    pdf.save("checklist_rdf.pdf");
+  }
+</script>
+
+</body>
+</html>
