@@ -6,50 +6,72 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.23/jspdf.plugin.autotable.min.js"></script>
   <style>
-    body { font-family: Arial, sans-serif; margin: 20px; background: #f4f4f4; }
-    h2 { text-align: center; margin-bottom: 20px; }
-    form { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 5px rgba(0,0,0,0.2); max-width: 900px; margin: auto; }
-    label { display: block; margin-top: 10px; font-weight: bold; }
-    input, select, textarea { width: 100%; padding: 6px; margin-top: 5px; border: 1px solid #ccc; border-radius: 5px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 11px; }
-    table th, table td { border: 1px solid #ccc; padding: 5px; text-align: center; }
-    .assinatura { border: 1px solid #000; margin-top: 15px; width: 100%; height: 150px; }
-    button { margin-top: 15px; padding: 10px; border: none; border-radius: 5px; cursor: pointer; background: #1976d2; color: white; font-size: 14px; }
+    body { font-family: Arial, sans-serif; margin: 10px; background: #f4f4f4; }
+    h2 { text-align: center; margin: 0; font-size: 14px; }
+    form { background: white; padding: 10px; border-radius: 6px; box-shadow: 0 0 5px rgba(0,0,0,0.2); max-width: 960px; margin: auto; font-size: 11px; }
+    .header { display: flex; border: 1px solid #000; }
+    .logo { width: 160px; height: 70px; border-right: 1px solid #000; display: flex; justify-content: center; align-items: center; font-size: 10px; }
+    .logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
+    .title { flex: 1; display: flex; justify-content: center; align-items: center; text-align: center; font-weight: bold; padding: 5px; font-size: 12px; }
+    .info { width: 200px; border-left: 1px solid #000; padding: 4px; font-size: 10px; }
+    .info label { font-weight: bold; display: block; margin: 2px 0 1px; font-size: 10px; }
+    .info input, .info select { width: 100%; font-size: 10px; padding: 2px; margin-bottom: 3px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 9px; }
+    table th, table td { border: 1px solid #000; padding: 3px; text-align: center; }
+    textarea { width: 100%; height: 60px; margin-top: 5px; font-size: 10px; }
+    button { margin-top: 10px; padding: 6px 10px; border: none; border-radius: 4px; cursor: pointer; background: #1976d2; color: white; font-size: 12px; }
     button:hover { background: #125a9c; }
   </style>
 </head>
 <body>
 
-<h2>Lista de Tarefas de Inspeção - Caminhão RDF</h2>
-
 <form id="checklistForm">
-  <label>Data:</label>
-  <input type="date" id="data">
+  <!-- Cabeçalho -->
+  <div class="header">
+    <div class="logo">
+      <!-- imagem embutida em base64 -->
+      <img id="logoImg" src="data:image/png;base64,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" alt="Logo">
+    </div>
 
-  <label>Ordem:</label>
-  <input type="text" id="ordem">
+    <div class="title">
+      <div>
+        <div style="font-size:8px;">SP89-LTI-8RDF-0003 V.1</div>
+        LISTA DE TAREFAS DE INSPEÇÃO VEÍCULOS AUXILIARES - CAMINHÃO<br>
+        RODOFERROVIÁRIO PLATAFORMA (RDF)
+      </div>
+    </div>
 
-  <label>KM ou H:</label>
-  <input type="text" id="km">
+    <div class="info">
+      <label>Data:</label>
+      <input type="date" id="data">
+      <label>Ordem:</label>
+      <input type="text" id="ordem">
+      <label>KM ou H:</label>
+      <input type="text" id="km">
+      <label>Colaboradores:</label>
+      <input type="text" id="colaboradores">
+      <label>Veículo:</label>
+      <select id="veiculo">
+        <option>selecione</option>
+        <option>RDF-02</option>
+        <option>RDF-04</option>
+        <option>RDF-06</option>
+        <option>RDF-07</option>
+        <option>RDF-08</option>
+        <option>RDF-94</option>
+        <option>RDF-95</option>
+        <option>RDF-99</option>
+      </select>
+    </div>
+  </div>
 
-  <label>Colaboradores:</label>
-  <input type="text" id="colaboradores">
-
-  <label>Veículo:</label>
-  <select id="veiculo">
-    <option>RDF-02</option>
-    <option>RDF-04</option>
-    <option>RDF-06</option>
-    <option>RDF-07</option>
-    <option>RDF-08</option>
-  </select>
-
+  <!-- Tabela checklist -->
   <table id="checklistTable">
     <thead>
       <tr>
         <th>Local</th>
         <th>Atividade de Verificação</th>
-        <th>Status</th>
+        <th>Status<br>(OK / NOK / N.A.)</th>
         <th>Observação</th>
       </tr>
     </thead>
@@ -59,80 +81,57 @@
   <label>Observações Gerais:</label>
   <textarea id="observacoes"></textarea>
 
-  <label>Assinatura:</label>
-  <canvas id="assinatura" class="assinatura"></canvas><br>
-  <button type="button" onclick="limparAssinatura()">Limpar Assinatura</button>
-
   <button type="button" onclick="gerarPDF()">Gerar PDF</button>
 </form>
 
 <script>
   const itens = [
-    // MOTOR
     {local:"Motor a combustão", atividade:"Verificar se existem indícios de vazamento."},
     {local:"Motor a combustão", atividade:"Verificar nível de óleo do motor (entre mínimo e máximo)."},
     {local:"Motor a combustão", atividade:"Verificar nível fluido de arrefecimento (entre mínimo e máximo)."},
     {local:"Motor a combustão", atividade:"Verificar funcionamento em marcha lenta."},
     {local:"Motor a combustão", atividade:"Verificar rotação em aceleração."},
-
-    // COMBUSTÍVEL
-    {local:"Combustível", atividade:"Verificar nível no filtro e possível vazamento."},
     {local:"Combustível", atividade:"Verificar nível do combustível no tanque."},
-
-    // SISTEMA DE ILUMINAÇÃO
-    {local:"Sist. Iluminação", atividade:"Verificar funcionamento de faróis, lanternas e setas."},
-    {local:"Sist. Iluminação", atividade:"Verificar fiação, lâmpadas e piscas."},
-
-    // CABINE
-    {local:"Cabine", atividade:"Verificar funcionamento do ar condicionado."},
-    {local:"Cabine", atividade:"Verificar funcionamento do sistema de segurança."},
+    {local:"Sist. iluminação", atividade:"Verificar toda iluminação do veículo, como faróis, lanternas, luz de ré, luz da placa, entre outros."},
+    {local:"Sist. iluminação", atividade:"Verificar painel de indicadores (nível de combustível, bateria, temperatura, entre outros)."},
+    {local:"Cabine", atividade:"Verificar funcionamento mecânico do assento."},
+    {local:"Cabine", atividade:"Verificar funcionamento do cinto de segurança."},
     {local:"Cabine", atividade:"Verificar buzina e espelhos retrovisores."},
-    {local:"Cabine", atividade:"Verificar funcionamento das portas."},
-    {local:"Cabine", atividade:"Verificar condições e limpeza interna."},
-    {local:"Cabine", atividade:"Verificar limpador e reservatório de água."},
-
-    // RODAS E PNEUS
-    {local:"Rodas e Pneus", atividade:"Verificar se não existem calos, cortes ou danos."},
-    {local:"Rodas e Pneus", atividade:"Verificar pressão dos pneus."},
-
-    // FREIO
-    {local:"Sistema de Freio", atividade:"Verificar funcionamento do sistema de freio."},
+    {local:"Cabine", atividade:"Verificar correto fechamento das portas."},
+    {local:"Cabine", atividade:"Verificar condição da borracha e para-janelas."},
+    {local:"Cabine", atividade:"Verificar funcionamento e eficiência do limpador de para-brisas."},
+    {local:"Rodas e Pneus", atividade:"Verificar pressão e desgaste dos pneus."},
+    {local:"Rodas e Pneus", atividade:"Verificar possíveis danos externos nos pneus."},
+    {local:"Rodas e Pneus", atividade:"Verificar se não existem presença de calos, cortes, oxidação de material e demais avarias."},
+    {local:"Sistema de Freio", atividade:"Verificar funcionamento do freio de serviço."},
+    {local:"Sistema de Freio", atividade:"Verificar funcionamento do freio de estacionamento."},
+    {local:"Sistema de Freio", atividade:"Verificar curso do pedal do freio."},
     {local:"Sistema de Freio", atividade:"Verificar nível do fluido de freio."},
-
-    // TRANSMISSÃO
-    {local:"Transmissão e conversor de torque", atividade:"Verificar funcionamento dos engates."},
-    {local:"Transmissão e conversor de torque", atividade:"Verificar nível de óleo da transmissão."},
-
-    // SISTEMA ELÉTRICO
-    {local:"Sistema Elétrico", atividade:"Verificar conexões, folgas e terminais."},
-
-    // HIDRÁULICO
-    {local:"Sistema Hidráulico", atividade:"Verificar nível de óleo hidráulico (mín./máx.)."},
-    {local:"Sistema Hidráulico", atividade:"Verificar conexões e folgas."},
-
-    // MUNCK
-    {local:"Munck", atividade:"Verificar comandos do braço hidráulico."},
-    {local:"Munck", atividade:"Testar comandos e funções."},
-    {local:"Munck", atividade:"Inspecionar por vazamentos."},
-
-    // CESTO
-    {local:"Cesto", atividade:"Inspecionar estrutura e pontos de fixação."},
-    {local:"Cesto", atividade:"Verificar conexões e mangueiras."},
-
-    // PATOLAGEM
-    {local:"Patolagem", atividade:"Verificar funcionamento do sistema de patolagem."},
-    {local:"Patolagem", atividade:"Inspecionar estrutura e pontos de fixação."},
-
-    // FERROVIÁRIA
-    {local:"Unidade ferroviária", atividade:"Verificar funcionamento (subida/descida)."},
-    {local:"Unidade ferroviária", atividade:"Inspecionar trilhos e componentes."},
-
-    // MONITORAMENTO
-    {local:"Sistema de Monitoramento", atividade:"Inspecionar cabos e conexões."},
-    {local:"Sistema de Monitoramento", atividade:"Verificar funcionamento (câmeras)."}, 
-
-    // GERAL
-    {local:"Geral", atividade:"Verificar possíveis vazamentos em geral."},
+    {local:"Transmissão/Conversor de Torque", atividade:"Verificar funcionamento da transmissão, engates e comandos."},
+    {local:"Sistema Elétrico", atividade:"Verificar fusíveis, relés e chicotes elétricos."},
+    {local:"Sistema Elétrico", atividade:"Verificar funcionamento dos faróis, setas e luzes dos freios."},
+    {local:"Sistema Elétrico", atividade:"Verificar cabos de alimentação e fixação dos terminais."},
+    {local:"Sistema Hidráulico", atividade:"Verificar nível de óleo do reservatório hidráulico (mín/máx)."},
+    {local:"Sistema Hidráulico", atividade:"Verificar conexões quanto a folgas dos terminais, folga das conexões."},
+    {local:"Sistema Hidráulico", atividade:"Verificar estado dos controles da plataforma."},
+    {local:"Plataforma aérea", atividade:"Testar todos os comandos da plataforma e suas funções."},
+    {local:"Plataforma aérea", atividade:"Verificar conexões e mangueiras."},
+    {local:"Plataforma aérea", atividade:"Inspecionar visualmente por indícios de vazamento."},
+    {local:"Munck", atividade:"Verificar o bom estado do braço hidráulico."},
+    {local:"Munck", atividade:"Testar todos os comandos do braço e suas funções."},
+    {local:"Munck", atividade:"Verificar conexões e mangueiras."},
+    {local:"Munck", atividade:"Inspecionar visualmente por indícios de vazamento."},
+    {local:"Pantógrafo", atividade:"Verificar aperto das fixações do pantógrafo."},
+    {local:"Pantógrafo", atividade:"Realizar teste de elevação dos pantógrafos dianteiro e traseiro."},
+    {local:"Patolagem", atividade:"Verificar funcionamento do sistema de patolagem do veículo."},
+    {local:"Patolagem", atividade:"Verificar o correto funcionamento da unidade ferroviária, subida e descida."},
+    {local:"Unidade ferroviária", atividade:"Verificar o correto posicionamento dos shunts."},
+    {local:"Unidade ferroviária", atividade:"Verificar conexões e mangueiras."},
+    {local:"Sistema de Monitoramento", atividade:"Inspecionar visualmente por indícios de vazamento."},
+    {local:"Sistema de Monitoramento", atividade:"Verificar funcionamento de câmeras."},
+    {local:"Sistema de Monitoramento", atividade:"Verificar cabeamento e conexões do sistema."},
+    {local:"Geral", atividade:"Efetuar limpeza interna e externa do equipamento caso necessário."},
+    {local:"Geral", atividade:"Verificar possíveis vazamentos em motor ou hidráulico."},
     {local:"Geral", atividade:"Verificar danos gerais na estrutura do veículo."}
   ];
 
@@ -142,7 +141,7 @@
     const tr = document.createElement("tr");
     tr.innerHTML = `
       <td>${item.local}</td>
-      <td>${item.atividade}</td>
+      <td style="text-align:left">${item.atividade}</td>
       <td>
         <select>
           <option>OK</option>
@@ -155,54 +154,41 @@
     tbody.appendChild(tr);
   });
 
-  // Assinatura digital
-  const canvas = document.getElementById('assinatura');
-  const ctx = canvas.getContext('2d');
-  let desenhando = false;
-
-  canvas.addEventListener('mousedown', () => desenhando = true);
-  canvas.addEventListener('mouseup', () => desenhando = false);
-  canvas.addEventListener('mousemove', desenhar);
-  canvas.addEventListener('touchstart', () => desenhando = true);
-  canvas.addEventListener('touchend', () => desenhando = false);
-  canvas.addEventListener('touchmove', desenharTouch);
-
-  function desenhar(e) {
-    if (!desenhando) return;
-    ctx.fillStyle = "black";
-    ctx.beginPath();
-    ctx.arc(e.offsetX, e.offsetY, 2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  function desenharTouch(e) {
-    e.preventDefault();
-    if (!desenhando) return;
-    const rect = canvas.getBoundingClientRect();
-    const x = e.touches[0].clientX - rect.left;
-    const y = e.touches[0].clientY - rect.top;
-    ctx.fillStyle = "black";
-    ctx.beginPath();
-    ctx.arc(x, y, 2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  function limparAssinatura() {
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-  }
-
   // Gerar PDF
-  async function gerarPDF() {
+  function gerarPDF() {
     const { jsPDF } = window.jspdf;
     const pdf = new jsPDF("p", "mm", "a4");
 
-    pdf.setFontSize(12);
-    pdf.text("Checklist de Inspeção - Caminhão RDF", 50, 15);
+    // Pega a imagem em base64 a partir da tag <img>
+    const imgData = document.getElementById("logoImg").src;
 
+    // Adiciona logo no canto superior esquerdo (margem 10mm)
+    // x = 10 mm, y = 8 mm, largura = 30 mm, altura = 12 mm (ajusta para não sobrepor o texto)
+    pdf.addImage(imgData, "PNG", 10, 8, 30, 12);
+
+    // Cabeçalho centralizado (posicionamento vertical ajustado para não sobrepor a imagem)
+    pdf.setFontSize(8);
+    pdf.text("SP89-LTI-8RDF-0003 V.1", 105, 12, { align: "center" });
     pdf.setFontSize(10);
-    pdf.text(`Data: ${document.getElementById("data").value}`, 10, 25);
-    pdf.text(`Ordem: ${document.getElementById("ordem").value}`, 70, 25);
-    pdf.text(`KM/H: ${document.getElementById("km").value}`, 140, 25);
-    pdf.text(`Colaboradores: ${document.getElementById("colaboradores").value}`, 10, 32);
-    pdf.text(`Veículo: ${document.getElementById("veiculo").value}`, 10, 39);
+    pdf.text("LISTA DE TAREFAS DE INSPEÇÃO VEÍCULOS AUXILIARES - CAMINHÃO", 105, 18, { align: "center" });
+    pdf.text("RODOFERROVIÁRIO PLATAFORMA (RDF)", 105, 24, { align: "center" });
+
+    // Informações à direita (mantendo alinhamento com o topo do cabeçalho)
+    pdf.setFontSize(6);
+
+// Captura e formata a data no formato dd/mm/aa
+let dataInput = document.getElementById("data").value;
+let dataFormatada = "";
+if (dataInput) {
+  const [ano, mes, dia] = dataInput.split("-");
+  dataFormatada = `${dia}/${mes}/${ano}`; // exemplo: 09/10/25
+}
+
+pdf.text(`Data: ${dataFormatada}`, 170, 10);
+pdf.text(`Ordem: ${document.getElementById("ordem").value}`, 170, 14);
+pdf.text(`KM ou H: ${document.getElementById("km").value}`, 170, 18);
+pdf.text(`Colaboradores: ${document.getElementById("colaboradores").value}`, 170, 22);
+pdf.text(`Veículo: ${document.getElementById("veiculo").value}`, 170, 26);
 
     // monta tabela
     const data = [];
@@ -217,21 +203,38 @@
     });
 
     pdf.autoTable({
-      startY: 45,
-      head: [["Local","Atividade de Verificação","Status","Observação"]],
-      body: data,
-      styles: { fontSize: 8, cellPadding: 2 }
-    });
+  startY: 32,
+  head: [["Local","Atividade de Verificação","Status","Observação"]],
+  body: data,
+  styles: {
+    fontSize: 7,
+    cellPadding: 1,
+    lineColor: [180, 180, 180], // linhas cinza claro
+    lineWidth: 0.1              // linhas mais finas
+  },
+  headStyles: {
+    fontStyle: 'bold',          // texto em negrito
+    textColor: [0, 0, 0],       // texto preto
+    halign: 'center',           // centralizado
+    lineColor: [150, 150, 150], // linhas suaves no cabeçalho
+    lineWidth: 0.2
+  },
+  bodyStyles: {
+    lineColor: [200, 200, 200], // linhas suaves no corpo
+    lineWidth: 0.1
+  },
+});
 
-    let y = pdf.lastAutoTable.finalY + 10;
+    let y = pdf.lastAutoTable.finalY + 6;
+    pdf.setFontSize(9);
     pdf.text("Observações Gerais:", 10, y);
     y += 5;
-    pdf.text(document.getElementById("observacoes").value, 10, y);
+    pdf.setFontSize(8);
 
-    y += 30;
-    pdf.text("Assinatura:", 10, y);
-    const assinaturaData = canvas.toDataURL("image/png");
-    pdf.addImage(assinaturaData, "PNG", 10, y+5, 60, 30);
+    // quebra automática de texto (simples) para observações
+    const obs = document.getElementById("observacoes").value || "";
+    const splitObs = pdf.splitTextToSize(obs, 180); // largura aproximada
+    pdf.text(splitObs, 10, y);
 
     pdf.save("checklist_rdf.pdf");
   }
